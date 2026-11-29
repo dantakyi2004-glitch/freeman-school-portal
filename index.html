@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freeman School Portal – Secure Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--ink:#3a261c;--ink2:#5b3b2c;--paper:#f7f2eb;--card:#fffdf9;--line:#e4d8c8;--text:#31251e;--mute:#78685d;--gold:#d5a35b;--ok:#26734d;--bad:#a63d33;--r:18px}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--paper);color:var(--text);min-height:100vh;line-height:1.5}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hide{display:none!important}
+/* auth layout */
+.auth{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh;background:#faf7f1}
+.side{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:#f7f1e8;padding:clamp(32px,5vw,68px);display:flex;flex-direction:column;justify-content:space-between}
+.side:before,.main:before{content:"";position:absolute;inset:-3%;z-index:-2;background-position:center;background-size:cover;animation:photo-drift 32s ease-in-out infinite alternate}
+.side:before{background-image:url("m1.jpg")}
+.side:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,rgba(38,24,17,.91),rgba(57,36,25,.77) 58%,rgba(75,49,32,.65))}
+.side>div{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+.brand-name span{display:block;color:var(--mute);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.side .brand-name span{color:#e5d6c5}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-weight:800;box-shadow:0 8px 20px rgba(213,163,91,.28)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;margin-top:clamp(38px,7vh,76px);padding:7px 12px;border:1px solid rgba(255,255,255,.25);border-radius:99px;background:rgba(255,255,255,.1);color:#f0d19f;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.side h1{font-size:clamp(2.35rem,4.2vw,4rem);line-height:1.04;font-weight:800;letter-spacing:-.045em;margin:20px 0 16px;max-width:12ch}
+.side p.lead{color:#e2d7cb;max-width:42ch;font-size:1.02rem}
+.steps{list-style:none;padding:0;margin-top:clamp(28px,5vh,48px);display:grid;gap:20px}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center}
+.steps b{display:block;color:#fff;font-size:.97rem}
+.steps span{display:block;color:#d9cabc;font-size:.88rem;margin-top:2px}
+.dot{width:40px;height:40px;border-radius:14px;border:1px solid rgba(213,163,91,.8);background:rgba(213,163,91,.13);color:#f0d19f;display:grid;place-items:center;font-weight:800}
+.foot{font-size:.78rem;color:#d9cabc;margin-top:28px}
+.main{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;padding:clamp(22px,5vw,64px)}
+.main:before{background-image:url("m1.jpg");opacity:.22;filter:saturate(.8)}
+.main:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(145deg,rgba(250,247,241,.86),rgba(243,235,224,.94))}
+.card{position:relative;background:rgba(255,253,249,.97);border:1px solid rgba(255,255,255,.82);border-radius:22px;padding:clamp(25px,3vw,38px);width:100%;max-width:460px;box-shadow:0 24px 70px rgba(58,38,28,.16);backdrop-filter:blur(12px)}
+.card h2{font-size:1.8rem;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.card .sub{color:var(--mute);margin:5px 0 24px}
+label{display:block;font-weight:700;font-size:.88rem;margin:15px 0 7px;color:#4c392d}
+input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fffdf9;color:var(--text);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:#a66c3e;box-shadow:0 0 0 4px rgba(166,108,62,.13);outline:0}
+.btn{display:inline-block;width:100%;margin-top:22px;padding:13px 16px;border:0;border-radius:11px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(58,38,28,.16);transition:transform .2s,background .2s,box-shadow .2s}
+.btn:hover{background:var(--ink2);transform:translateY(-2px);box-shadow:0 12px 22px rgba(58,38,28,.2)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;margin-top:10px}
+.btn.alt:hover{background:#f6efe6}
+.btn.sm{width:auto;margin:0;padding:6px 12px;font-size:.85rem}
+.link{background:none;border:0;color:var(--ink2);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.swap{margin-top:20px;text-align:center;color:var(--mute);font-size:.9rem}
+.msg{margin-top:14px;padding:10px 12px;border-radius:10px;font-size:.9rem}
+.msg.err{background:#fdecea;color:var(--bad)}.msg.ok{background:#e6f4ec;color:var(--ok)}
+.hint{font-size:.8rem;color:var(--mute);margin-top:5px}
+.qr{display:grid;place-items:center;margin:8px 0;padding:14px;border:1.5px dashed var(--line);border-radius:12px}
+.secret{font-family:ui-monospace,monospace;background:var(--paper);padding:8px 10px;border-radius:8px;word-break:break-all;font-size:.85rem;text-align:center}
+.code{letter-spacing:.5em;text-align:center;font-size:1.5rem;font-weight:800}
+/* app */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh;background:linear-gradient(135deg,#faf7f1,#efe5d8)}
+.nav{position:sticky;top:0;height:100vh;background:linear-gradient(165deg,#3a261c,#281a13);color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:7px;box-shadow:8px 0 30px rgba(58,38,28,.09)}
+.nav .brand{margin-bottom:28px;padding:0 5px}
+.nav button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:none;border:1px solid transparent;color:#e0d4c7;padding:12px 13px;border-radius:11px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.nav button:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(2px)}
+.nav button.on{background:var(--gold);color:var(--ink);font-weight:700}
+.nav .out{margin-top:auto;border:1.5px solid rgba(255,255,255,.2);justify-content:center}
+.content{padding:clamp(24px,4vw,48px);max-width:1120px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:28px;padding:23px 25px;border:1px solid rgba(228,216,200,.9);border-radius:var(--r);background:rgba(255,253,249,.82);box-shadow:0 8px 26px rgba(58,38,28,.045)}
+.top h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.badge{display:inline-block;padding:5px 12px;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--ink);color:#fff}
+.badge.admin{background:var(--gold);color:var(--ink)}.badge.teacher{background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+.panel{background:rgba(255,253,249,.92);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 8px 24px rgba(58,38,28,.05);transition:transform .22s,box-shadow .22s}
+.panel:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(58,38,28,.1)}
+.panel h3{font-size:1rem;margin-bottom:7px;color:#756253}
+.big{font-size:2rem;font-weight:800;color:var(--ink);letter-spacing:-.035em}
+table{width:100%;border-collapse:collapse;background:rgba(255,253,249,.96);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th,td{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line);font-size:.92rem}
+th{background:#eee3d5;font-weight:700;color:#4c392d}
+.scroll{overflow-x:auto;border-radius:var(--r);box-shadow:0 8px 24px rgba(58,38,28,.05)}
+.denied{text-align:center;padding:60px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.denied h3{font-size:1.5rem;color:var(--bad)}
+td input,td select{padding:6px 8px;width:auto}
+@keyframes photo-drift{from{transform:scale(1)}to{transform:scale(1.1)}}
+@keyframes card-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:820px){.auth,.app{grid-template-columns:1fr}.side{min-height:390px;padding:30px}.side h1{font-size:clamp(2.2rem,8vw,3.2rem);margin-top:16px}.eyebrow{margin-top:32px}.steps{display:none}.side .foot{margin-top:34px}.main{min-height:620px}.nav{position:relative;top:auto;height:auto;flex-direction:row;flex-wrap:wrap;padding:16px}.nav .brand{width:100%;margin:0 0 5px}.nav .brand-name span{display:none}.nav .out{margin-top:0;margin-left:auto}.content{padding:22px}}
+@media(max-width:480px){.side{min-height:350px}.side p.lead{font-size:.92rem}.main{padding:18px;min-height:590px}.card{padding:24px 20px}.nav button{padding:9px 10px;font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:no-preference){.card{animation:card-enter .45s ease both}.panel{animation:card-enter .45s ease both}}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH ============ -->
+<div class="auth" id="auth">
+  <aside class="side">
+    <div>
+      <div class="brand"><div class="logo">FP</div><div class="brand-name">Freeman<span>School Portal</span></div></div>
+      <div class="eyebrow">Learn · Lead · Succeed</div>
+      <h1>A brighter future starts here.</h1>
+      <p class="lead">Your learning, teaching and school community—connected in one secure place.</p>
+      <ol class="steps">
+        <li><div class="dot">1</div><div><b>Identification</b><span>Who are you? Your unique email and role.</span></div></li>
+        <li><div class="dot">2</div><div><b>Authentication</b><span>Prove it: password plus a 6-digit code from your phone (2FA).</span></div></li>
+        <li><div class="dot">3</div><div><b>Authorization</b><span>What can you do? Admin, Teacher or Student permissions.</span></div></li>
+      </ol>
+    </div>
+    <div class="foot">Freeman School Portal · Learn, lead and succeed.</div>
+  </aside>
+
+  <main class="main">
+    <!-- Login -->
+    <form class="card" id="v-login" novalidate>
+      <h2>Welcome back</h2><p class="sub">Sign in to your school account.</p>
+      <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required>
+      <label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Continue</button>
+      <div class="msg err hide" id="l-msg" role="alert"></div>
+      <p class="swap">New here? <button type="button" class="link" data-go="v-reg">Create an account</button></p>
+    </form>
+
+    <!-- Register -->
+    <form class="card hide" id="v-reg" novalidate>
+      <h2>Create account</h2><p class="sub">Register once, then secure it with 2FA.</p>
+      <label for="r-name">Full name</label><input id="r-name" autocomplete="name" required>
+      <label for="r-email">Email</label><input id="r-email" type="email" autocomplete="username" required>
+      <label for="r-pass">Password</label><input id="r-pass" type="password" autocomplete="new-password" required>
+      <div class="hint">At least 8 characters, with a letter and a number.</div>
+      <label for="r-pass2">Confirm password</label><input id="r-pass2" type="password" autocomplete="new-password" required>
+      <label for="r-role">I am a</label>
+      <select id="r-role"><option value="student">Student</option><option value="teacher">Teacher</option><option value="admin">Administrator</option></select>
+      <div id="r-codewrap" class="hide"><label for="r-code">Access code</label><input id="r-code" autocomplete="off"><div class="hint" id="r-codehint"></div></div>
+      <button class="btn" type="submit">Create account</button>
+      <div class="msg err hide" id="r-msg" role="alert"></div>
+      <p class="swap">Already registered? <button type="button" class="link" data-go="v-login">Sign in</button></p>
+    </form>
+
+    <!-- 2FA setup -->
+    <form class="card hide" id="v-setup" novalidate>
+      <h2>Set up 2FA</h2><p class="sub">Scan with Google Authenticator, Microsoft Authenticator or Authy.</p>
+      <div class="qr"><div id="qr"></div></div>
+      <div class="hint" style="text-align:center;margin-bottom:6px">Can't scan? Enter this key manually:</div>
+      <div class="secret" id="s-secret"></div>
+      <label for="s-code">Enter the 6-digit code to confirm</label>
+      <input id="s-code" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <button class="btn" type="submit">Confirm and finish</button>
+      <div class="msg err hide" id="s-msg" role="alert"></div>
+    </form>
+
+    <!-- 2FA verify -->
+    <form class="card hide" id="v-2fa" novalidate>
+      <h2>Two-factor check</h2><p class="sub">Open your authenticator app and enter the current 6-digit code.</p>
+      <label for="t-code">Authentication code</label>
+      <input id="t-code" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <button class="btn" type="submit">Verify and sign in</button>
+      <button class="btn alt" type="button" data-go="v-login">Back</button>
+      <div class="msg err hide" id="t-msg" role="alert"></div>
+    </form>
+  </main>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app hide" id="app">
+  <nav class="nav" id="nav"></nav>
+  <section class="content" id="content"></section>
+</div>
+
+<script>
+/* ---------- Settings ---------- */
+const CODES = { teacher: 'TEACH2026', admin: 'ADMIN2026' }; // invite codes for privileged roles
+const PERMS = { overview:['admin','teacher','student'], courses:['admin','teacher','student'], gradebook:['admin','teacher'], users:['admin'] };
+const LABELS = { overview:'Overview', courses:'My Courses', gradebook:'Gradebook', users:'User Management' };
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const users = () => JSON.parse(localStorage.getItem('sp_users') || '[]');
+const save = u => localStorage.setItem('sp_users', JSON.stringify(u));
+const show = id => { document.querySelectorAll('.card').forEach(c => c.classList.add('hide')); $('#'+id).classList.remove('hide'); document.querySelectorAll('.msg').forEach(m => m.classList.add('hide')); };
+const msg = (id, t) => { const e = $(id); e.textContent = t; e.classList.remove('hide'); };
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+
+/* ---------- Crypto: password hashing (PBKDF2) ---------- */
+async function hash(pw, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name:'PBKDF2', salt:new TextEncoder().encode(salt), iterations:150000, hash:'SHA-256' }, k, 256));
+}
+
+/* ---------- Crypto: TOTP (RFC 6238, works with Google Authenticator) ---------- */
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc(bytes){ let bits='',o=''; bytes.forEach(x=>bits+=x.toString(2).padStart(8,'0')); for(let i=0;i<bits.length;i+=5)o+=B32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)]; return o; }
+function b32dec(s){ let bits=''; for(const c of s)bits+=B32.indexOf(c).toString(2).padStart(5,'0'); const a=[]; for(let i=0;i+8<=bits.length;i+=8)a.push(parseInt(bits.slice(i,i+8),2)); return new Uint8Array(a); }
+async function totp(secret, t = Date.now()) {
+  const buf = new ArrayBuffer(8); new DataView(buf).setUint32(4, Math.floor(t/30000));
+  const key = await crypto.subtle.importKey('raw', b32dec(secret), { name:'HMAC', hash:'SHA-1' }, false, ['sign']);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf)), o = h[19] & 15;
+  return String(((h[o]&127)<<24 | h[o+1]<<16 | h[o+2]<<8 | h[o+3]) % 1e6).padStart(6,'0');
+}
+async function checkCode(secret, code) { // accepts previous, current and next 30s window
+  for (const d of [-30000, 0, 30000]) if (await totp(secret, Date.now()+d) === code) return true;
+  return false;
+}
+let pending = null;
+
+/* ---------- Navigation between forms ---------- */
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pending = null; show(b.dataset.go); });
+$('#r-role').onchange = e => {
+  const r = e.target.value; $('#r-codewrap').classList.toggle('hide', r==='student');
+  $('#r-codehint').textContent = 'An invitation code is required for this role.';
+};
+
+/* ---------- 1. IDENTIFICATION: register ---------- */
+$('#v-reg').onsubmit = async e => {
+  e.preventDefault();
+  const name=$('#r-name').value.trim(), email=$('#r-email').value.trim().toLowerCase(), pw=$('#r-pass').value, role=$('#r-role').value;
+  if (name.length < 2) return msg('#r-msg','Enter your full name.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return msg('#r-msg','Enter a valid email address.');
+  if (users().some(u => u.email === email)) return msg('#r-msg','That email is already registered. Sign in instead.');
+  if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return msg('#r-msg','Password needs 8+ characters with a letter and a number.');
+  if (pw !== $('#r-pass2').value) return msg('#r-msg','The two passwords do not match.');
+  if (role !== 'student' && $('#r-code').value.trim() !== CODES[role]) return msg('#r-msg','Wrong access code for this role.');
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  pending = { name, email, role, salt, hash: await hash(pw, salt), secret: b32enc(crypto.getRandomValues(new Uint8Array(10))), grade: 70 + Math.floor(Math.random()*30) };
+  $('#s-secret').textContent = pending.secret.match(/.{1,4}/g).join(' ');
+  $('#qr').innerHTML = ''; $('#s-code').value = '';
+  if (window.QRCode) new QRCode($('#qr'), { text:'otpauth://totp/FreemanSchoolPortal:'+encodeURIComponent(email)+'?secret='+pending.secret+'&issuer=FreemanSchoolPortal', width:160, height:160 });
+  show('v-setup');
+};
+
+/* ---------- 2. AUTHENTICATION (factor 2 setup) ---------- */
+$('#v-setup').onsubmit = async e => {
+  e.preventDefault();
+  if (!(await checkCode(pending.secret, $('#s-code').value.trim()))) return msg('#s-msg','That code is not correct. Check your app and try again.');
+  const u = users(); u.push(pending); save(u); pending = null;
+  show('v-login'); $('#l-email').value = ''; msg('#l-msg','Account created. Sign in to continue.'); $('#l-msg').className = 'msg ok';
+};
+
+/* ---------- 2. AUTHENTICATION: login (password, then 2FA) ---------- */
+const fails = {};
+$('#v-login').onsubmit = async e => {
+  e.preventDefault();
+  $('#l-msg').className = 'msg err hide';
+  const email = $('#l-email').value.trim().toLowerCase(), pw = $('#l-pass').value;
+  if (fails[email]?.until > Date.now()) return msg('#l-msg','Too many attempts. Wait 30 seconds and try again.');
+  const u = users().find(x => x.email === email);
+  if (!u || await hash(pw, u.salt) !== u.hash) {
+    const f = fails[email] = fails[email] || { n:0 }; f.n++;
+    if (f.n >= 5) { f.until = Date.now()+30000; f.n = 0; }
+    return msg('#l-msg','Email or password is incorrect.');
+  }
+  pending = u; $('#t-code').value = ''; $('#l-pass').value = ''; show('v-2fa');
+};
+$('#v-2fa').onsubmit = async e => {
+  e.preventDefault();
+  if (!(await checkCode(pending.secret, $('#t-code').value.trim()))) return msg('#t-msg','Invalid code. Codes change every 30 seconds.');
+  sessionStorage.setItem('sp_session', pending.email); pending = null; boot();
+};
+
+/* ---------- 3. AUTHORIZATION: role-based access ---------- */
+const can = (role, page) => PERMS[page].includes(role);
+let page = 'overview';
+function boot() {
+  const me = users().find(u => u.email === sessionStorage.getItem('sp_session'));
+  $('#auth').classList.toggle('hide', !!me); $('#app').classList.toggle('hide', !me);
+  if (!me) return show('v-login');
+  $('#nav').innerHTML = '<div class="brand"><div class="logo">FP</div><div class="brand-name">Freeman<span>School Portal</span></div></div>' +
+    Object.keys(LABELS).map(p => '<button data-p="'+p+'" class="'+(p===page?'on':'')+'">'+LABELS[p]+(can(me.role,p)?'':' 🔒')+'</button>').join('') +
+    '<button class="out" id="out">Sign out</button>';
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { page = b.dataset.p; boot(); });
+  $('#out').onclick = () => { sessionStorage.removeItem('sp_session'); page = 'overview'; boot(); };
+  render(me);
+}
+function render(me) {
+  const c = $('#content'), all = users();
+  const head = t => '<div class="top"><div><h2>'+t+'</h2><p style="color:var(--mute)">Signed in as '+esc(me.name)+' ('+esc(me.email)+')</p></div><span class="badge '+me.role+'">'+me.role+'</span></div>';
+  if (!can(me.role, page)) { c.innerHTML = head(LABELS[page]) + '<div class="denied"><h3>Access denied</h3><p>Your role (<b>'+me.role+'</b>) is not allowed to open this page. Ask an administrator if you need access.</p></div>'; return; }
+  if (page === 'overview') {
+    c.innerHTML = head('Welcome, '+esc(me.name.split(' ')[0])) + '<div class="grid">' +
+      '<div class="panel"><h3>Your role</h3><div class="big">'+me.role+'</div></div>' +
+      '<div class="panel"><h3>Security</h3><div class="big">2FA on</div></div>' +
+      '<div class="panel"><h3>Pages you can open</h3><div class="big">'+Object.keys(PERMS).filter(p=>can(me.role,p)).length+' of 4</div></div>' +
+      (me.role==='student' ? '<div class="panel"><h3>Your average grade</h3><div class="big">'+me.grade+'%</div></div>' : '<div class="panel"><h3>Registered users</h3><div class="big">'+all.length+'</div></div>') + '</div>';
+  } else if (page === 'courses') {
+    const cs = me.role==='student' ? ['Mathematics','English','Integrated Science','ICT'] : ['Mathematics (Form 3)','ICT (Form 2)','Science Club'];
+    c.innerHTML = head('My Courses') + '<div class="grid">' + cs.map(x => '<div class="panel"><h3>'+x+'</h3><p style="color:var(--mute)">'+(me.role==='student'?'Enrolled':'Teaching')+'</p></div>').join('') + '</div>';
+  } else if (page === 'gradebook') {
+    const st = all.filter(u => u.role === 'student');
+    c.innerHTML = head('Gradebook') + (st.length ? '<div class="scroll"><table><tr><th>Student</th><th>Email</th><th>Grade (%)</th></tr>' +
+      st.map(s => '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.email)+'</td><td><input type="number" min="0" max="100" value="'+s.grade+'" data-g="'+esc(s.email)+'"></td></tr>').join('') + '</table></div>' : '<div class="panel">No students have registered yet.</div>');
+    document.querySelectorAll('[data-g]').forEach(i => i.onchange = () => { const u = users(); u.find(x => x.email === i.dataset.g).grade = Math.max(0, Math.min(100, +i.value||0)); save(u); });
+  } else if (page === 'users') {
+    c.innerHTML = head('User Management') + '<div class="scroll"><table><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>' +
+      all.map(u => '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td><select data-r="'+esc(u.email)+'"'+(u.email===me.email?' disabled':'')+'>' +
+        ['student','teacher','admin'].map(r => '<option'+(u.role===r?' selected':'')+'>'+r+'</option>').join('') + '</select></td>' +
+        '<td>'+(u.email===me.email?'(you)':'<button class="btn sm" data-d="'+esc(u.email)+'">Remove</button>')+'</td></tr>').join('') + '</table></div>';
+    document.querySelectorAll('[data-r]').forEach(s => s.onchange = () => { const u = users(); u.find(x => x.email === s.dataset.r).role = s.value; save(u); });
+    document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { if (confirm('Remove this user?')) { save(users().filter(x => x.email !== b.dataset.d)); boot(); } });
+  }
+}
+boot();
+</script>
+</body>
+</html>
